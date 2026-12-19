@@ -1,7 +1,7 @@
 """
-Dashboard de Monitoreo y Control + Gestión de Riesgos + Informe Semanal
-Planta Piloto Inteligente de Prolácteos
-(Automatización de la línea de queso doble crema)
+Dashboard de seguimiento y control del proyecto SADCM (EVM + riesgos + KPIs + informe semanal)
+Prolácteos Roldanillo · línea de queso doble crema estirable
+Entrega inicial: herramienta creada y SIN datos de ejecución.
 """
 
 import streamlit as st
@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 
 # ==================== CONFIGURACIÓN ====================
 st.set_page_config(
-    page_title="Dashboard | Planta Piloto Prolácteos",
+    page_title="Dashboard | SADCM Prolácteos Roldanillo",
     page_icon="🏭",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -99,15 +99,15 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==================== PARÁMETROS Y LÍNEA BASE ====================
-COSTO_BASE = 53_856_758
-RESERVA_INICIAL = 5_385_676
-BAC = COSTO_BASE + RESERVA_INICIAL  # $59.242.434
+COSTO_BASE = 90_985_073
+RESERVA_INICIAL = 9_098_507
+BAC = COSTO_BASE + RESERVA_INICIAL  # $100.083.580
 
 SST_CONSULTORIA = 3_080_000   # 44 h a $70.000
 SST_CONTROLES_COT = 2_330_000
 SST_CONTROLES_RESERVA = 1_300_000  # Guardas, LOTO, EPP y señalización cargados a reserva
 SST_FINANCIADO = SST_CONSULTORIA + SST_CONTROLES_RESERVA  # $4.380.000
-RESERVA_TRAS_SST = RESERVA_INICIAL - SST_FINANCIADO  # $1.005.676
+RESERVA_TRAS_SST = RESERVA_INICIAL - SST_FINANCIADO  # $4.718.507
 RESERVA_MINIMA = 500_000  # $0,5 M
 ACCIDENTE_GRAVE_EST = 15_000_000
 
@@ -121,13 +121,14 @@ UMBRAL_SV_CV = BAC * TOL_SV_CV          # $2.962.121,70 (~$2.962.122)
 EAC_MIN_RANGO = BAC * (1 - TOL_EAC)     # $53.318.190,60 (~$53.318.191)
 EAC_MAX_RANGO = BAC * (1 + TOL_EAC)     # $65.166.677,40 (~$65.166.677)
 
+# Línea base (PV acumulado, Curva S del Anexo D). EV y AC quedan vacíos: se cargan con datos reales de ejecución.
 DATOS_MENSUALES = {
-    1: {"periodo": "24/08/2026 a 23/09/2026", "pv": 43_793_154, "pct_pv": 73.9, "ev": 38_000_000, "ac": 41_000_000},
-    2: {"periodo": "24/09/2026 a 23/10/2026", "pv": 46_764_560, "pct_pv": 78.9, "ev": 43_500_000, "ac": 45_600_000},
-    3: {"periodo": "24/10/2026 a 23/11/2026", "pv": 49_370_829, "pct_pv": 83.3, "ev": 47_000_000, "ac": 49_000_000},
-    4: {"periodo": "24/11/2026 a 23/12/2026", "pv": 54_527_509, "pct_pv": 92.0, "ev": None, "ac": None},
-    5: {"periodo": "24/12/2026 a 23/01/2027", "pv": 56_291_555, "pct_pv": 95.0, "ev": None, "ac": None},
-    6: {"periodo": "24/01/2027 a 23/02/2027", "pv": 59_242_434, "pct_pv": 100.0, "ev": None, "ac": None},
+    1: {"periodo": "24/08/2026 a 25/09/2026 (S1–S5)", "pv": 43_644_451, "pct_pv": 43.6, "ev": None, "ac": None},
+    2: {"periodo": "28/09/2026 a 23/10/2026 (S6–S9)", "pv": 64_376_852, "pct_pv": 64.3, "ev": None, "ac": None},
+    3: {"periodo": "26/10/2026 a 20/11/2026 (S10–S13)", "pv": 71_401_046, "pct_pv": 71.3, "ev": None, "ac": None},
+    4: {"periodo": "23/11/2026 a 18/12/2026 (S14–S17)", "pv": 85_889_434, "pct_pv": 85.8, "ev": None, "ac": None},
+    5: {"periodo": "21/12/2026 a 22/01/2027 (S18–S22)", "pv": 96_522_897, "pct_pv": 96.4, "ev": None, "ac": None},
+    6: {"periodo": "25/01/2027 a 19/02/2027 (S23–S26)", "pv": 100_083_580, "pct_pv": 100.0, "ev": None, "ac": None},
 }
 
 RIESGOS = [
@@ -163,7 +164,7 @@ RIESGOS = [
     },
     {
         "id": "R4", "orden": 4, "cat": "Costo",
-        "nombre": "Reserva insuficiente tras financiar el SST (queda ≈ $1,0 M)",
+        "nombre": "Reserva insuficiente tras financiar el SST (queda ≈ $4,7 M)",
         "p": 3, "i": 3, "pxi": 9, "nivel": "🟥 Crítico", "estrategia": "Mitigar",
         "disparador": "Reserva disponible < $0,5 M, o CPI < 0,95",
         "responsable": "Gerente del proyecto",
@@ -317,12 +318,17 @@ ENTREGABLES_BASE = [
 def fmt_money(v):
     if v is None:
         return "—"
-    return f"${v:,.0f}"
+    return f"${v:,.0f}".replace(",", ".")
+
+def fmt_mm(v):
+    if v is None:
+        return "—"
+    return f"${v/1_000_000:,.1f} M".replace(",", "X").replace(".", ",").replace("X", ".")
 
 def fmt_idx(v):
     if v is None:
         return "—"
-    return f"{v:.2f}"
+    return f"{v:.2f}".replace(".", ",")
 
 def estado_indice(val):
     if val is None:
@@ -363,9 +369,9 @@ def estado_reserva(reserva):
     return "SUFICIENTE", "verde"
 
 # ==================== SIDEBAR ====================
-st.sidebar.markdown("## 🏭 Planta Piloto Prolácteos")
-st.sidebar.markdown("**Línea de queso doble crema**")
-st.sidebar.caption("Corte mensual los días 23 · Seguimiento semanal")
+st.sidebar.markdown("## 🏭 SADCM · Prolácteos Roldanillo")
+st.sidebar.markdown("**Línea de queso doble crema estirable**")
+st.sidebar.caption("Registro semanal (viernes) · Corte mensual al cierre de cada mes del cronograma")
 st.sidebar.markdown("---")
 
 mes_corte = st.sidebar.selectbox(
@@ -382,8 +388,9 @@ pv = datos_mes["pv"]
 ev_default = datos_mes["ev"] if datos_mes["ev"] is not None else 0
 ac_default = datos_mes["ac"] if datos_mes["ac"] is not None else 0
 
-ev = st.sidebar.number_input("EV acumulado (COP)", min_value=0, value=int(ev_default), step=100_000, format="%d")
-ac = st.sidebar.number_input("AC acumulado (COP)", min_value=0, value=int(ac_default), step=100_000, format="%d")
+st.sidebar.caption("Campos vacíos (0) = sin datos de ejecución. Se cargan cada viernes con el avance validado y los costos registrados.")
+ev = st.sidebar.number_input("EV acumulado (COP) · valor ganado", min_value=0, value=int(ev_default), step=100_000, format="%d")
+ac = st.sidebar.number_input("AC acumulado (COP) · costo real", min_value=0, value=int(ac_default), step=100_000, format="%d")
 casi_accidentes = st.sidebar.number_input("Casi accidentes / incidentes SST", min_value=0, value=0, step=1)
 atraso_rc_semana = st.sidebar.checkbox("Atraso > 1 semana en ruta crítica (PERT)", value=False)
 trm_actual = st.sidebar.number_input("TRM actual (COP/USD)", min_value=2000.0, value=3194.44, step=10.0, format="%.2f")
@@ -401,17 +408,18 @@ st.sidebar.markdown(f"""
 """)
 
 # ==================== CÁLCULOS ====================
-spi = ev / pv if pv else None
-cpi = ev / ac if ac else None
-sv = ev - pv
-cv = ev - ac
+hay_datos = (ev > 0) or (ac > 0)
+spi = ev / pv if (pv and hay_datos) else None
+cpi = ev / ac if (ac and hay_datos) else None
+sv = (ev - pv) if hay_datos else None
+cv = (ev - ac) if hay_datos else None
 eac = BAC / cpi if (cpi and cpi > 0) else None
 
-sobrecosto = max(0, ac - ev)
+sobrecosto = max(0, ac - ev) if hay_datos else 0
 reserva_disponible = RESERVA_TRAS_SST - sobrecosto
 
-pct_ganado = (ev / BAC * 100) if BAC else 0
-pct_gastado = (ac / BAC * 100) if BAC else 0
+pct_ganado = (ev / BAC * 100) if (BAC and hay_datos) else None
+pct_gastado = (ac / BAC * 100) if (BAC and hay_datos) else None
 
 est_spi, cls_spi = estado_indice(spi)
 est_cpi, cls_cpi = estado_indice(cpi)
@@ -422,8 +430,8 @@ est_res, cls_res = estado_reserva(reserva_disponible)
 
 disp_spi = spi is not None and spi < LIM_VERDE
 disp_cpi = cpi is not None and cpi < LIM_VERDE
-disp_sv = sv < -UMBRAL_SV_CV
-disp_cv = cv < -UMBRAL_SV_CV
+disp_sv = sv is not None and sv < -UMBRAL_SV_CV
+disp_cv = cv is not None and cv < -UMBRAL_SV_CV
 disp_eac = eac is not None and eac > EAC_MAX_RANGO
 disp_res = reserva_disponible < RESERVA_MINIMA
 disp_seg = casi_accidentes > 0
@@ -451,8 +459,8 @@ riesgos_activos = {
 # ==================== HEADER ====================
 st.markdown(f"""
 <div class="main-header">
-    <h1>Dashboard de Monitoreo y Control + Gestión de Riesgos</h1>
-    <p>Planta Piloto Inteligente de Prolácteos (Queso Doble Crema) &nbsp;|&nbsp; Mes {mes_corte}: {datos_mes['periodo']} &nbsp;|&nbsp; EVM + Riesgos + Informe Semanal</p>
+    <h1>Dashboard de seguimiento y control del proyecto</h1>
+    <p>Proyecto SADCM · Prolácteos Roldanillo (queso doble crema estirable) &nbsp;|&nbsp; Mes {mes_corte}: {datos_mes['periodo']} &nbsp;|&nbsp; EVM + Riesgos + Informe Semanal</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -461,8 +469,8 @@ c1, c2, c3, c4, c5, c6 = st.columns(6)
 cards = [
     (c1, "SPI", fmt_idx(spi), est_spi, cls_spi, "#1F4E79"),
     (c2, "CPI", fmt_idx(cpi), est_cpi, cls_cpi, "#1F4E79"),
-    (c3, "SV (COP)", fmt_money(sv), est_sv, cls_sv, "#DC2626" if sv < 0 else "#059669"),
-    (c4, "CV (COP)", fmt_money(cv), est_cv, cls_cv, "#DC2626" if cv < 0 else "#059669"),
+    (c3, "SV (COP)", fmt_money(sv), est_sv, cls_sv, "#1F4E79" if sv is None else ("#DC2626" if sv < 0 else "#059669")),
+    (c4, "CV (COP)", fmt_money(cv), est_cv, cls_cv, "#1F4E79" if cv is None else ("#DC2626" if cv < 0 else "#059669")),
     (c5, "EAC Proyectado", fmt_money(eac), est_eac, cls_eac, "#1F4E79"),
     (c6, "Reserva Disp.", fmt_money(reserva_disponible), est_res, cls_res, "#DC2626" if reserva_disponible < RESERVA_MINIMA else "#059669"),
 ]
@@ -479,21 +487,26 @@ for col, lbl, val, est, cls, color in cards:
 st.markdown("<br>", unsafe_allow_html=True)
 
 b1, b2, b3, b4, b5, b6 = st.columns(6)
-b1.metric("PV (Planificado)", fmt_money(pv))
-b2.metric("EV (Valor Ganado)", fmt_money(ev))
-b3.metric("AC (Costo Real)", fmt_money(ac))
-b4.metric("BAC (Línea Base)", fmt_money(BAC))
-b5.metric("% BAC Ganado", f"{pct_ganado:.1f}%")
-b6.metric("% BAC Gastado", f"{pct_gastado:.1f}%")
+b1.metric("PV (Planificado)", fmt_mm(pv))
+b2.metric("EV (Valor Ganado)", fmt_mm(ev if hay_datos else None))
+b3.metric("AC (Costo Real)", fmt_mm(ac if hay_datos else None))
+b4.metric("BAC (Línea Base)", fmt_mm(BAC))
+b5.metric("% BAC Ganado", f"{pct_ganado:.1f}%" if pct_ganado is not None else "—")
+b6.metric("% BAC Gastado", f"{pct_gastado:.1f}%" if pct_gastado is not None else "—")
+
+if not hay_datos:
+    st.info("Dashboard creado y sin datos de ejecución. Se alimenta desde la semana 1 con el avance validado (EV) y los costos registrados (AC). La línea base (PV, BAC y reserva) corresponde a la planeación aprobada.")
 
 # ==================== TABS ====================
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     "📈 Curva S y Desempeño",
     "🚨 Disparadores",
     "⚠️ Matriz R1–R16 y Mapa",
     "📋 Consolidado Mensual",
     "🛡️ SST y GTC 45",
-    "📝 Informe Semanal"
+    "📝 Informe Semanal",
+    "🎯 KPIs del proyecto",
+    "🔄 Fuentes y actualización"
 ])
 
 # ----- TAB 1: CURVA S -----
@@ -511,8 +524,8 @@ with tab1:
                 ev_vals.append(d["ev"])
                 ac_vals.append(d["ac"])
             elif m == mes_corte:
-                ev_vals.append(ev)
-                ac_vals.append(ac)
+                ev_vals.append(ev if hay_datos else None)
+                ac_vals.append(ac if hay_datos else None)
             else:
                 ev_vals.append(None)
                 ac_vals.append(None)
@@ -525,7 +538,7 @@ with tab1:
         fig.update_layout(
             height=380, margin=dict(l=20, r=20, t=30, b=20), yaxis_title="Valor acumulado (COP)",
             plot_bgcolor="white", paper_bgcolor="white", font=dict(family="Inter", size=12),
-            yaxis=dict(gridcolor="#F3F4F6", tickformat="$,.0f"), xaxis=dict(gridcolor="#F3F4F6"),
+            yaxis=dict(gridcolor="#F3F4F6", tickformat="$,.0f", separatethousands=True), xaxis=dict(gridcolor="#F3F4F6"),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1), hovermode="x unified"
         )
         st.plotly_chart(fig, use_container_width=True)
@@ -535,8 +548,8 @@ with tab1:
         spi_hist, cpi_hist, meses_h = [], [], []
         for m in range(1, mes_corte + 1):
             d = DATOS_MENSUALES[m]
-            e = ev if m == mes_corte else d["ev"]
-            a = ac if m == mes_corte else d["ac"]
+            e = (ev if hay_datos else None) if m == mes_corte else d["ev"]
+            a = (ac if hay_datos else None) if m == mes_corte else d["ac"]
             p = d["pv"]
             if e and p:
                 spi_hist.append(e / p)
@@ -561,6 +574,8 @@ with tab1:
 # ----- TAB 2: DISPARADORES -----
 with tab2:
     st.markdown('<div class="section-title">Disparadores de los planes de respuesta</div>', unsafe_allow_html=True)
+    if not hay_datos:
+        st.caption("Sin datos de ejecución: ningún disparador se evalúa todavía.")
 
     disparadores = [
         {"ind": "SPI", "valor": fmt_idx(spi), "umbral": "< 0,95", "riesgos": "R2, R3, R10, R11", "activo": disp_spi, "accion": "Activar el plan de respuesta, revisar la ruta crítica y reportar al patrocinador."},
@@ -655,8 +670,8 @@ with tab4:
     filas = []
     for m in range(1, 7):
         d = DATOS_MENSUALES[m]
-        e_val = ev if m == mes_corte else d["ev"]
-        a_val = ac if m == mes_corte else d["ac"]
+        e_val = (ev if hay_datos else None) if m == mes_corte else d["ev"]
+        a_val = (ac if hay_datos else None) if m == mes_corte else d["ac"]
         p_val = d["pv"]
 
         spi_m = (e_val / p_val) if (e_val is not None and p_val) else None
@@ -730,11 +745,11 @@ with tab6:
         for _, row in df_ent_edit.iterrows()
     )
 
-    informe_md = f"""# Informe de Desempeño Semanal — Planta Piloto Inteligente de Prolácteos
+    informe_md = f"""# Informe de Desempeño Semanal — Proyecto SADCM · Prolácteos Roldanillo
 **Periodo / Corte:** {semana_nro}
 
 ## 1. Desempeño EVM (Costo y Cronograma)
-- **PV / EV / AC:** {fmt_money(pv)} / {fmt_money(ev)} / {fmt_money(ac)} (BAC: {fmt_money(BAC)})
+- **PV / EV / AC:** {fmt_money(pv)} / {fmt_money(ev if hay_datos else None)} / {fmt_money(ac if hay_datos else None)} (BAC: {fmt_money(BAC)})
 - **SPI:** {fmt_idx(spi)} ({est_spi}) | **SV:** {fmt_money(sv)} ({est_sv})
 - **CPI:** {fmt_idx(cpi)} ({est_cpi}) | **CV:** {fmt_money(cv)} ({est_cv})
 - **EAC proyectado:** {fmt_money(eac)} ({est_eac})
@@ -765,3 +780,49 @@ with tab6:
         file_name=f"informe_semanal_mes_{mes_corte}.md",
         mime="text/markdown"
     )
+
+# ----- TAB 7: KPIs DEL PROYECTO -----
+with tab7:
+    st.markdown('<div class="section-title">KPIs del proyecto (objetivos y beneficios del documento de formulación)</div>', unsafe_allow_html=True)
+    st.caption("Se miden con el SCADA y los registros del piloto (semanas 14 a 24). Valor medido vacío hasta que existan mediciones reales.")
+    KPIS = [
+        {"KPI": "Pérdida de leche", "Línea base": "40 L/día", "Meta": "12 L/día", "Fuente del dato": "Litros medidos por el SCADA por lote", "Frecuencia": "Diaria durante el piloto", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Pérdida de queso", "Línea base": "2 kg/día", "Meta": "1 kg/día", "Fuente del dato": "kg perdidos frente a la línea base", "Frecuencia": "Diaria durante el piloto", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Bloques con contaminación", "Línea base": "39 bloques/mes", "Meta": "24 bloques/mes", "Fuente del dato": "Conteo de bloques no conformes por lote", "Frecuencia": "Mensual", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Exactitud de dosificación", "Línea base": "—", "Meta": "100 % de las cargas dentro de ±1 %", "Fuente del dato": "Celdas de carga y SCADA contra pesas patrón", "Frecuencia": "Por lote", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Variación de temperatura", "Línea base": "—", "Meta": "±0,5 °C en el rango de 32–37 °C", "Fuente del dato": "Sensor Pt1000 y SCADA", "Frecuencia": "Continua", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Latencia y disponibilidad SCADA", "Línea base": "—", "Meta": "≤ 100 ms y ≥ 99 %", "Fuente del dato": "Histórico exportado del SCADA", "Frecuencia": "Por lote", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "No conformidades al cierre del montaje", "Línea base": "—", "Meta": "0", "Fuente del dato": "Registro de no conformidades de inspección", "Frecuencia": "Semanal en montaje", "Valor medido": "—", "Estado": "Sin datos"},
+        {"KPI": "Capacitación aprobada", "Línea base": "—", "Meta": "100 % de los participantes", "Fuente del dato": "Evaluación práctica y acta firmada", "Frecuencia": "Una vez (semana 19)", "Valor medido": "—", "Estado": "Sin datos"},
+    ]
+    st.table(pd.DataFrame(KPIS).set_index("KPI"))
+    st.markdown("""
+**Cómo se relacionan los KPIs con los indicadores de control.** El EVM (SPI, CPI, SV, CV, EAC) mide si el proyecto se ejecuta dentro del plazo y el presupuesto aprobados. Los KPIs de esta pestaña miden si el sistema cumple su propósito: reducir las pérdidas de leche y de queso. Un proyecto puede cumplir plazo y costo y no cumplir los KPIs; por eso se revisan juntos en cada informe.
+""")
+
+# ----- TAB 8: FUENTES Y ACTUALIZACIÓN -----
+with tab8:
+    st.markdown('<div class="section-title">Cómo se incorporan los datos y con qué periodicidad se actualiza</div>', unsafe_allow_html=True)
+    FUENTES = [
+        {"Dato": "PV (valor planificado)", "Origen": "Línea base aprobada: Curva S del Anexo D", "Quién lo registra": "Gerente de proyecto", "Periodicidad": "Fijo; cambia solo con un cambio formal de línea base"},
+        {"Dato": "EV (valor ganado)", "Origen": "% de avance validado de cada paquete de trabajo × su presupuesto. Se reconoce el 100 % solo si el entregable cumple su criterio de aceptación (sección 10.4)", "Quién lo registra": "Responsable de cada paquete; valida la gerente de proyecto", "Periodicidad": "Semanal (viernes)"},
+        {"Dato": "AC (costo real)", "Origen": "Pagos y facturas efectivamente registrados: compras, licencias, nómina y contratistas", "Quién lo registra": "Gerente de proyecto", "Periodicidad": "Semanal (viernes)"},
+        {"Dato": "Eventos de seguridad y TRM", "Origen": "Reporte de casi accidentes o incidentes y TRM del día de pago", "Quién lo registra": "Responsable SST y gerente de proyecto", "Periodicidad": "Inmediata (evento) y mensual (TRM)"},
+        {"Dato": "KPIs del producto", "Origen": "Histórico exportado del SCADA y registros de lote del piloto", "Quién lo registra": "Ingeniero de control", "Periodicidad": "Por lote durante el piloto"},
+        {"Dato": "Corte oficial de indicadores", "Origen": "SPI, CPI, SV, CV, EAC y reserva calculados con los datos acumulados", "Quién lo registra": "Gerente de proyecto", "Periodicidad": "Mensual: S5, S9, S13, S17, S22 y S26"},
+    ]
+    st.table(pd.DataFrame(FUENTES).set_index("Dato"))
+
+    st.markdown('<div class="section-title">Criterio de los colores</div>', unsafe_allow_html=True)
+    CRIT = [
+        {"Indicador": "SPI y CPI", "Verde": "0,95 a 1,05", "Amarillo": "0,90 a menos de 0,95, o más de 1,05 (verificar el registro)", "Rojo": "Menor de 0,90"},
+        {"Indicador": "SV y CV", "Verde": f"Dentro de ±{fmt_money(UMBRAL_SV_CV)} (5 % del BAC)", "Amarillo": "Por encima del umbral positivo (verificar)", "Rojo": f"Por debajo de −{fmt_money(UMBRAL_SV_CV)}"},
+        {"Indicador": "EAC", "Verde": f"Entre {fmt_money(EAC_MIN_RANGO)} y {fmt_money(EAC_MAX_RANGO)} (BAC ±10 %)", "Amarillo": "Menor que el límite inferior (verificar)", "Rojo": f"Mayor que {fmt_money(EAC_MAX_RANGO)}: escalar al patrocinador"},
+        {"Indicador": "Reserva disponible", "Verde": "Igual o mayor que $500.000", "Amarillo": "—", "Rojo": "Menor que $500.000 o agotada"},
+    ]
+    st.table(pd.DataFrame(CRIT).set_index("Indicador"))
+    st.caption("Mientras no haya datos cargados, los indicadores se muestran en gris (sin datos). Un color solo aparece cuando existe un valor real registrado.")
+       
+        
+
+    
