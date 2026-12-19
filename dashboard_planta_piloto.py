@@ -99,15 +99,15 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==================== PARÁMETROS Y LÍNEA BASE ====================
-COSTO_BASE = 90_985_073
-RESERVA_INICIAL = 9_098_507
-BAC = COSTO_BASE + RESERVA_INICIAL  # $100.083.580
+COSTO_BASE = 53_856_758
+RESERVA_INICIAL = 5_385_676
+BAC = COSTO_BASE + RESERVA_INICIAL  # $59.242.434
 
 SST_CONSULTORIA = 3_080_000   # 44 h a $70.000
 SST_CONTROLES_COT = 2_330_000
 SST_CONTROLES_RESERVA = 1_300_000  # Guardas, LOTO, EPP y señalización cargados a reserva
 SST_FINANCIADO = SST_CONSULTORIA + SST_CONTROLES_RESERVA  # $4.380.000
-RESERVA_TRAS_SST = RESERVA_INICIAL - SST_FINANCIADO  # $4.718.507
+RESERVA_TRAS_SST = RESERVA_INICIAL - SST_FINANCIADO  # $1.005.676
 RESERVA_MINIMA = 500_000  # $0,5 M
 ACCIDENTE_GRAVE_EST = 15_000_000
 
@@ -123,12 +123,12 @@ EAC_MAX_RANGO = BAC * (1 + TOL_EAC)     # $65.166.677,40 (~$65.166.677)
 
 # Línea base (PV acumulado, Curva S del Anexo D). EV y AC quedan vacíos: se cargan con datos reales de ejecución.
 DATOS_MENSUALES = {
-    1: {"periodo": "24/08/2026 a 25/09/2026 (S1–S5)", "pv": 43_644_451, "pct_pv": 43.6, "ev": None, "ac": None},
-    2: {"periodo": "28/09/2026 a 23/10/2026 (S6–S9)", "pv": 64_376_852, "pct_pv": 64.3, "ev": None, "ac": None},
-    3: {"periodo": "26/10/2026 a 20/11/2026 (S10–S13)", "pv": 71_401_046, "pct_pv": 71.3, "ev": None, "ac": None},
-    4: {"periodo": "23/11/2026 a 18/12/2026 (S14–S17)", "pv": 85_889_434, "pct_pv": 85.8, "ev": None, "ac": None},
-    5: {"periodo": "21/12/2026 a 22/01/2027 (S18–S22)", "pv": 96_522_897, "pct_pv": 96.4, "ev": None, "ac": None},
-    6: {"periodo": "25/01/2027 a 19/02/2027 (S23–S26)", "pv": 100_083_580, "pct_pv": 100.0, "ev": None, "ac": None},
+    1: {"periodo": "24/08/2026 a 25/09/2026 (S1–S5)", "pv": 43_793_154, "pct_pv": 73.9, "ev": None, "ac": None},
+    2: {"periodo": "28/09/2026 a 23/10/2026 (S6–S9)", "pv": 47_636_994, "pct_pv": 80.4, "ev": None, "ac": None},
+    3: {"periodo": "26/10/2026 a 20/11/2026 (S10–S13)", "pv": 50_565_634, "pct_pv": 85.4, "ev": None, "ac": None},
+    4: {"periodo": "23/11/2026 a 18/12/2026 (S14–S17)", "pv": 55_398_594, "pct_pv": 93.5, "ev": None, "ac": None},
+    5: {"periodo": "21/12/2026 a 22/01/2027 (S18–S22)", "pv": 58_144_194, "pct_pv": 98.1, "ev": None, "ac": None},
+    6: {"periodo": "25/01/2027 a 19/02/2027 (S23–S26)", "pv": 59_242_434, "pct_pv": 100.0, "ev": None, "ac": None},
 }
 
 RIESGOS = [
@@ -164,7 +164,7 @@ RIESGOS = [
     },
     {
         "id": "R4", "orden": 4, "cat": "Costo",
-        "nombre": "Reserva insuficiente tras financiar el SST (queda ≈ $4,7 M)",
+        "nombre": "Reserva insuficiente tras financiar el SST (queda ≈ $1,0 M)",
         "p": 3, "i": 3, "pxi": 9, "nivel": "🟥 Crítico", "estrategia": "Mitigar",
         "disparador": "Reserva disponible < $0,5 M, o CPI < 0,95",
         "responsable": "Gerente del proyecto",
@@ -822,7 +822,5 @@ with tab8:
     ]
     st.table(pd.DataFrame(CRIT).set_index("Indicador"))
     st.caption("Mientras no haya datos cargados, los indicadores se muestran en gris (sin datos). Un color solo aparece cuando existe un valor real registrado.")
-       
-        
 
     
